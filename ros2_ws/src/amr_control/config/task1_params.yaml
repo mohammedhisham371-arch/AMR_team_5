@@ -1,0 +1,29 @@
+# task1_params.yaml  -  ALL the "knobs" of Task 1 in ONE place.
+#
+# Like the settings page of a phone: you do not open the phone to change
+# the ringtone, you change a setting. Here: change a number, restart, done.
+# (No need to edit Python code or rebuild.)
+
+lane_detector:
+  ros__parameters:
+    bird_x_min: 0.40          # m, nearest floor point we look at
+    bird_x_max: 1.10          # m, farthest floor point
+    bird_y_half: 0.40         # m, left/right
+    bird_resolution: 0.0025   # m per pixel (2.5 mm)
+    dark_threshold: 80        # 0..255, darker than this = tape
+    lane_width: 0.419         # m, tape centre to tape centre
+    max_heading_deg: 30.0     # bigger = "not valid"
+    width_tolerance: 0.03     # m
+
+lane_follower:
+  ros__parameters:
+    steering_enabled: true
+    max_speed: 0.4            # m/s  <- the "speed bonus" knob
+    min_speed: 0.12           # m/s
+    k_heading: 2.5
+    k_lateral: 6.0
+    max_turn_rate: 1.5        # rad/s
+    slow_down_angle: 0.5      # rad
+    goal_distance: 10.3       # m (finish line at 10 m)
+    lane_timeout: 0.6         # s
+    control_rate: 20.0        # Hz

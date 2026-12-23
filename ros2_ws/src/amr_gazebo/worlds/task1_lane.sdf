@@ -1,0 +1,133 @@
+<?xml version="1.0"?>
+<!--
+  TASK 1 - Lane following: one straight lane, 40 cm wide, 10 m long
+  Generated for the MCT443s course track.
+  Units: metres. Robot drives along +x. +y is LEFT.
+  Start line is at x = 0, finish line at x = 10.
+-->
+<sdf version="1.9">
+  <world name="task1_lane">
+
+    <physics name="1ms" type="ignored">
+      <max_step_size>0.001</max_step_size>
+      <real_time_factor>1.0</real_time_factor>
+    </physics>
+
+    <!-- Gazebo "systems" = the engines that make the world work -->
+    <plugin filename="gz-sim-physics-system" name="gz::sim::systems::Physics"/>
+    <plugin filename="gz-sim-user-commands-system" name="gz::sim::systems::UserCommands"/>
+    <plugin filename="gz-sim-scene-broadcaster-system" name="gz::sim::systems::SceneBroadcaster"/>
+    <plugin filename="gz-sim-sensors-system" name="gz::sim::systems::Sensors">
+      <render_engine>ogre2</render_engine>
+    </plugin>
+    <plugin filename="gz-sim-imu-system" name="gz::sim::systems::Imu"/>
+
+    <gravity>0 0 -9.8</gravity>
+
+    <scene>
+      <ambient>0.6 0.6 0.6 1</ambient>
+      <background>0.7 0.8 0.9 1</background>
+      <shadows>false</shadows>
+      <grid>false</grid>
+    </scene>
+
+    <light type="directional" name="sun">
+      <cast_shadows>false</cast_shadows>
+      <pose>5 0 10 0 0 0</pose>
+      <diffuse>0.9 0.9 0.9 1</diffuse>
+      <specular>0.2 0.2 0.2 1</specular>
+      <direction>-0.3 0.2 -1.0</direction>
+    </light>
+
+    <!-- Floor: light grey, like a lab floor -->
+    <model name="ground_plane">
+      <static>true</static>
+      <link name="link">
+        <collision name="collision">
+          <geometry><plane><normal>0 0 1</normal><size>40 20</size></plane></geometry>
+          <surface><friction><ode><mu>1.0</mu><mu2>1.0</mu2></ode></friction></surface>
+        </collision>
+        <visual name="visual">
+          <geometry><plane><normal>0 0 1</normal><size>40 20</size></plane></geometry>
+          <material>
+            <ambient>0.78 0.78 0.76 1</ambient>
+            <diffuse>0.78 0.78 0.76 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- black tape: visual only (no collision), the robot drives over it -->
+    <model name="tape_left">
+      <static>true</static>
+      <pose>5.000 0.2095 0.0005 0 0 0</pose>
+      <link name="link">
+        <visual name="visual">
+          <geometry><box><size>11.200 0.019 0.001</size></box></geometry>
+          <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- black tape: visual only (no collision), the robot drives over it -->
+    <model name="tape_right">
+      <static>true</static>
+      <pose>5.000 -0.2095 0.0005 0 0 0</pose>
+      <link name="link">
+        <visual name="visual">
+          <geometry><box><size>11.200 0.019 0.001</size></box></geometry>
+          <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- marker pole beside the track (just for you to see start/finish) -->
+    <model name="start_left">
+      <static>true</static>
+      <pose>0 1.0 0.25 0 0 0</pose>
+      <link name="link">
+        <visual name="visual">
+          <geometry><cylinder><radius>0.03</radius><length>0.5</length></cylinder></geometry>
+          <material><ambient>0 0.7 0 1</ambient><diffuse>0 0.7 0 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- marker pole beside the track (just for you to see start/finish) -->
+    <model name="start_right">
+      <static>true</static>
+      <pose>0 -1.0 0.25 0 0 0</pose>
+      <link name="link">
+        <visual name="visual">
+          <geometry><cylinder><radius>0.03</radius><length>0.5</length></cylinder></geometry>
+          <material><ambient>0 0.7 0 1</ambient><diffuse>0 0.7 0 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- marker pole beside the track (just for you to see start/finish) -->
+    <model name="finish_left">
+      <static>true</static>
+      <pose>10 1.0 0.25 0 0 0</pose>
+      <link name="link">
+        <visual name="visual">
+          <geometry><cylinder><radius>0.03</radius><length>0.5</length></cylinder></geometry>
+          <material><ambient>0.8 0 0 1</ambient><diffuse>0.8 0 0 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- marker pole beside the track (just for you to see start/finish) -->
+    <model name="finish_right">
+      <static>true</static>
+      <pose>10 -1.0 0.25 0 0 0</pose>
+      <link name="link">
+        <visual name="visual">
+          <geometry><cylinder><radius>0.03</radius><length>0.5</length></cylinder></geometry>
+          <material><ambient>0.8 0 0 1</ambient><diffuse>0.8 0 0 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+  </world>
+</sdf>

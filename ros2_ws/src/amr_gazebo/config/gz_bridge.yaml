@@ -1,0 +1,52 @@
+# gz_bridge.yaml
+#
+# Gazebo and ROS 2 speak two different "languages".
+# The bridge is a TRANSLATOR standing between them.
+# Each block = one kind of message the translator passes.
+# GZ_TO_ROS = from Gazebo to ROS (sensor data coming OUT of the simulator)
+
+# Simulation clock (so all nodes use "Gazebo time", not laptop time)
+- ros_topic_name: "/clock"
+  gz_topic_name: "/clock"
+  ros_type_name: "rosgraph_msgs/msg/Clock"
+  gz_type_name: "gz.msgs.Clock"
+  direction: GZ_TO_ROS
+
+# NEW 1.4: IMU
+- ros_topic_name: "/imu"
+  gz_topic_name: "/imu"
+  ros_type_name: "sensor_msgs/msg/Imu"
+  gz_type_name: "gz.msgs.IMU"
+  direction: GZ_TO_ROS
+
+# NEW 1.5: 3 ultrasonic sensors (simulated as tiny 5-ray lidars)
+- ros_topic_name: "/ultrasonic_front/scan"
+  gz_topic_name: "/ultrasonic_front/scan"
+  ros_type_name: "sensor_msgs/msg/LaserScan"
+  gz_type_name: "gz.msgs.LaserScan"
+  direction: GZ_TO_ROS
+
+- ros_topic_name: "/ultrasonic_left/scan"
+  gz_topic_name: "/ultrasonic_left/scan"
+  ros_type_name: "sensor_msgs/msg/LaserScan"
+  gz_type_name: "gz.msgs.LaserScan"
+  direction: GZ_TO_ROS
+
+- ros_topic_name: "/ultrasonic_right/scan"
+  gz_topic_name: "/ultrasonic_right/scan"
+  ros_type_name: "sensor_msgs/msg/LaserScan"
+  gz_type_name: "gz.msgs.LaserScan"
+  direction: GZ_TO_ROS
+
+# NEW 1.6: camera picture + camera "info" (lens data: focal length, image size)
+- ros_topic_name: "/camera/image_raw"
+  gz_topic_name: "/camera/image_raw"
+  ros_type_name: "sensor_msgs/msg/Image"
+  gz_type_name: "gz.msgs.Image"
+  direction: GZ_TO_ROS
+
+- ros_topic_name: "/camera/camera_info"
+  gz_topic_name: "/camera/camera_info"
+  ros_type_name: "sensor_msgs/msg/CameraInfo"
+  gz_type_name: "gz.msgs.CameraInfo"
+  direction: GZ_TO_ROS

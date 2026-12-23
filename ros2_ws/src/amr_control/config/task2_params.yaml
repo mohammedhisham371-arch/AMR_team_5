@@ -1,0 +1,33 @@
+# task2_params.yaml  -  ALL the "knobs" of Task 2 in ONE place.
+# Same eyes + same driver as Task 1, plus the lane-change knobs.
+
+lane_detector:
+  ros__parameters:
+    bird_x_min: 0.40
+    bird_x_max: 1.10
+    bird_y_half: 0.40
+    bird_resolution: 0.0025
+    dark_threshold: 80
+    lane_width: 0.419
+    max_heading_deg: 30.0
+    width_tolerance: 0.03
+
+lane_follower:
+  ros__parameters:
+    steering_enabled: true
+    max_speed: 0.4            # m/s in a lane (same as Task 1)
+    min_speed: 0.12
+    k_heading: 2.5
+    k_lateral: 6.0
+    max_turn_rate: 1.5
+    slow_down_angle: 0.5
+    goal_distance: 10.3       # m
+    lane_timeout: 0.6
+    control_rate: 20.0
+    # --- lane change ---
+    start_lane: right         # Task 2 rule: start in the RIGHT lane
+    lane_width: 0.419         # m, one sideways step
+    change_speed: 0.3         # m/s while changing lane (a bit slower = safer)
+    change_max_error: 0.25    # m, smaller = gentler turn (max angle ~33 deg)
+    change_done_lateral: 0.03 # m, "I arrived" when closer than 3 cm
+    change_done_heading_deg: 5.0

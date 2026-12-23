@@ -1,0 +1,12 @@
+* text=auto eol=lf
+*.STL binary
+*.stl binary
+*.slx binary
+*.mat binary
+*.glb binary
+*.ogg binary
+*.woff2 binary
+*.jpg binary
+*.png binary
+control_window/amr_gui/web/bundle.js linguist-generated
+control_window/amr_gui/web/lib/* linguist-vendored

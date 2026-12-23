@@ -1,0 +1,45 @@
+# hardware_params.yaml  -  the real robot's "ID card" (numbers measured on the robot)
+# Change a number here, rebuild, and every node uses it. No Python changes needed.
+
+base_bridge:
+  ros__parameters:
+    # ---- wheels (measured with a ruler) ----
+    wheel_radius: 0.0325          # m   wheel diameter 6.5 cm
+                                  #     FLOOR CALIBRATION: drive 2 m, measure the real distance:
+                                  #     new_radius = old_radius * (real distance / odom distance)
+    wheel_separation: 0.365       # m   centre of left wheel to centre of right wheel
+
+    # ---- limits / safety ----
+    max_wheel_speed: 10.0         # rad/s (= 0.33 m/s at the wheel). MEASURED: full PWM -> ~10.2 rad/s (wheels lifted)
+                                  #     Faster curves are slowed (both wheels), not distorted.
+    cmd_timeout: 0.5              # s   no cmd_vel for this long -> wheels 0
+    cmd_rate: 20.0                # Hz  /wheel_cmd send rate (ESP32 stops if it gets nothing for 0.5 s)
+
+    # ---- frames (same names as the URDF and the EKF) ----
+    odom_frame: odom
+    base_frame: base_footprint
+    imu_frame: imu_link
+
+    # ---- noise for the EKF ----
+    gyro_variance: 1.0e-5         # (rad/s)^2  start value; replaced by the ESP32's own measurement (/esp32/diag)
+    odom_vx_variance: 4.0e-4      # (m/s)^2    wheel speed noise ~2 cm/s
+    odom_wz_variance: 2.5e-3      # (rad/s)^2  wheels are worse than the gyro for turning (slip)
+
+    # ---- misc ----
+    left_joint: left_wheel_joint
+    right_joint: right_wheel_joint
+    debug_log: true               # print target vs measured wheel speeds once per second
+
+# Task 2: HC-SR04 on the Raspberry Pi pins. VCC = 3.3 V (pin 1), so ECHO can go
+# directly to the Pi. With VCC = 5 V, ECHO needs a 1 kOhm + 2 kOhm voltage divider!
+ultrasonic_node:
+  ros__parameters:
+    sensors: ['front']        # later: ['front', 'left', 'right']
+    rate: 15.0                # readings per second
+    max_range: 3.0            # m
+    front_trigger: 23         # GPIO number (physical pin 16)
+    front_echo: 24            # GPIO number (physical pin 18)
+    left_trigger: 17
+    left_echo: 27
+    right_trigger: 5
+    right_echo: 6

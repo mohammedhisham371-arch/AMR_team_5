@@ -1,0 +1,123 @@
+<?xml version="1.0"?>
+<robot name="amr" xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <xacro:property name="PI" value="3.14159265359"/>
+  <xacro:property name="wheel_radius" value="0.049"/>
+  <xacro:property name="wheel_width" value="0.039"/>
+  <xacro:property name="wheel_separation" value="0.3426"/>
+  <xacro:property name="wheel_mass" value="0.165"/>            <!-- NEW 1.3a -->
+  <xacro:property name="chassis_mass" value="10.0"/>           <!-- NEW 1.3a -->
+  <xacro:property name="caster_radius" value="0.02"/>          <!-- NEW 1.3a -->
+
+  <!-- NEW 1.3a: inertia of a solid box (how hard it is to spin it) -->
+  <xacro:macro name="box_inertia" params="m x y z">
+    <inertia ixx="${m*(y*y+z*z)/12}" ixy="0" ixz="0"
+             iyy="${m*(x*x+z*z)/12}" iyz="0"
+             izz="${m*(x*x+y*y)/12}"/>
+  </xacro:macro>
+
+  <!-- 1) base_footprint: a point on the FLOOR under the robot (its "shadow") -->
+  <link name="base_footprint"/>
+
+  <!-- 2) base_link: middle of the wheel axle. x forward, y left, z up -->
+  <joint name="base_footprint_joint" type="fixed">
+    <parent link="base_footprint"/>
+    <child link="base_link"/>
+    <origin xyz="0 0 ${wheel_radius}" rpy="0 0 0"/>
+  </joint>
+  <link name="base_link">
+    <!-- NEW 1.3a: two casters (small balls) front and back, so the robot does not tip -->
+    <collision>
+      <origin xyz="0.16 0 ${caster_radius - wheel_radius}"/>
+      <geometry><sphere radius="${caster_radius}"/></geometry>
+    </collision>
+    <collision>
+      <origin xyz="-0.19 0 ${caster_radius - wheel_radius}"/>
+      <geometry><sphere radius="${caster_radius}"/></geometry>
+    </collision>
+  </link>
+
+  <!-- casters slide with ZERO friction (like the ball under an old computer mouse) -->
+  <gazebo reference="base_link">
+    <mu1>0.0</mu1>
+    <mu2>0.0</mu2>
+  </gazebo>
+
+  <!-- 3) chassis: your SolidWorks body, turned ONE time to stand up -->
+  <joint name="chassis_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="chassis"/>
+    <origin xyz="0 0 0.02" rpy="-${PI/2} 0 ${PI/2}"/>
+  </joint>
+  <link name="chassis">
+    <!-- NEW 1.3a: mass + inertia (body is 0.314 x 0.305 x 0.497 m in SolidWorks axes) -->
+    <inertial>
+      <origin xyz="0.000316 -0.0894 0.01358" rpy="0 0 0"/>
+      <mass value="${chassis_mass}"/>
+      <xacro:box_inertia m="${chassis_mass}" x="0.314" y="0.305" z="0.497"/>
+    </inertial>
+    <visual>
+      <geometry>
+        <mesh filename="package://amr_description/meshes/base_link.STL"/>
+      </geometry>
+      <material name="light_grey"><color rgba="0.8 0.8 0.8 1"/></material>
+    </visual>
+    <!-- NEW 1.3a: collision = a simple box, lifted so it never rubs the floor -->
+    <collision>
+      <origin xyz="0 -0.13 0.0135" rpy="0 0 0"/>
+      <geometry><box size="0.314 0.22 0.497"/></geometry>
+    </collision>
+  </link>
+
+  <!-- 4) WHEELS: cookie cutter used 2 times -->
+  <xacro:macro name="wheel" params="name side mesh mesh_y">
+
+    <joint name="${name}_joint" type="continuous">
+      <parent link="base_link"/>
+      <child link="${name}"/>
+      <origin xyz="0 ${side*wheel_separation/2} 0" rpy="0 0 0"/>
+      <axis xyz="0 1 0"/>
+      <limit effort="20" velocity="20"/>                       <!-- NEW 1.3a -->
+    </joint>
+
+    <link name="${name}">
+      <!-- NEW 1.3a: mass + inertia of a solid cylinder -->
+      <inertial>
+        <mass value="${wheel_mass}"/>
+        <inertia ixx="${wheel_mass*(3*wheel_radius*wheel_radius + wheel_width*wheel_width)/12}"
+                 iyy="${wheel_mass*wheel_radius*wheel_radius/2}"
+                 izz="${wheel_mass*(3*wheel_radius*wheel_radius + wheel_width*wheel_width)/12}"
+                 ixy="0" ixz="0" iyz="0"/>
+      </inertial>
+      <visual>
+        <origin xyz="-0.00165 ${mesh_y} -0.00118" rpy="-${PI/2} -0.00532 ${PI}"/>
+        <geometry>
+          <mesh filename="package://amr_description/meshes/${mesh}.STL"/>
+        </geometry>
+        <material name="dark"><color rgba="0.15 0.15 0.15 1"/></material>
+      </visual>
+      <!-- FIX 1.4: collision = a ball. It touches the floor at ONE point,
+           exactly in the middle of the wheel -> correct turning speed -->
+      <collision>
+        <geometry><sphere radius="${wheel_radius}"/></geometry>
+      </collision>
+    </link>
+
+    <!-- NEW 1.3a: tyres grip the floor -->
+    <gazebo reference="${name}">
+      <mu1>1.0</mu1>
+      <mu2>1.0</mu2>
+    </gazebo>
+
+  </xacro:macro>
+
+  <xacro:wheel name="left_wheel"  side="1"  mesh="wheel_1" mesh_y="-0.34877"/>
+  <xacro:wheel name="right_wheel" side="-1" mesh="wheel_2" mesh_y="-0.00617"/>
+
+  <!-- NEW 1.3b: the motor driver lives in its own file -->
+  <xacro:include filename="$(find amr_description)/urdf/amr_ros2_control.xacro"/>
+
+  <!-- NEW 1.4: the sensors live in their own file -->
+  <xacro:include filename="$(find amr_description)/urdf/amr_sensors.xacro"/>
+
+</robot>

@@ -1,0 +1,26 @@
+# ROS 2 build output
+build/
+install/
+log/
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# MATLAB / Simulink temporary files
+slprj/
+*.slxc
+*.asv
+*.autosave
+
+# Editors, Windows, backups
+.vscode/
+.idea/
+*Zone.Identifier*
+Thumbs.db
+*.bak
+*~
+
+# Personal settings of the control window (address of the robot)
+control_window/amr_gui/config.json

@@ -1,0 +1,57 @@
+# ros2_controllers.yaml
+#
+# The controller_manager is like a MANAGER in a factory.
+# It starts 2 workers (controllers):
+#   1) joint_state_broadcaster -> tells everybody the wheel angles (/joint_states)
+#   2) diff_drive_controller   -> turns  "go 0.5 m/s, turn 0.2 rad/s"
+#                                 into   "left wheel X rad/s, right wheel Y rad/s"
+#                                 AND counts wheel turns -> odometry
+
+controller_manager:
+  ros__parameters:
+    update_rate: 100   # the manager checks the motors 100 times every second
+
+    joint_state_broadcaster:
+      type: joint_state_broadcaster/JointStateBroadcaster
+
+    diff_drive_controller:
+      type: diff_drive_controller/DiffDriveController
+
+diff_drive_controller:
+  ros__parameters:
+    left_wheel_names:  ["left_wheel_joint"]
+    right_wheel_names: ["right_wheel_joint"]
+
+    # MUST be the same numbers as in amr.urdf.xacro
+    wheel_separation: 0.3426
+    wheel_radius: 0.049
+
+    publish_rate: 50.0
+    odom_frame_id: odom
+    base_frame_id: base_footprint
+
+    # OLD: open_loop: true  -> odometry from the COMMANDS (guessing)
+    # NEW: open_loop: false -> odometry from the ENCODERS (measuring)
+    open_loop: false
+    position_feedback: true
+
+    enable_odom_tf: false      # publish odom -> base_footprint (later the EKF will do it)
+    cmd_vel_timeout: 0.5      # no command for 0.5 s -> STOP (safety)
+
+    pose_covariance_diagonal:  [0.001, 0.001, 1000000.0, 1000000.0, 1000000.0, 0.03]
+    twist_covariance_diagonal: [0.001, 0.001, 1000000.0, 1000000.0, 1000000.0, 0.03]
+
+    # speed limits (like a speed limit sign)
+    linear.x.has_velocity_limits: true
+    linear.x.max_velocity: 1.0
+    linear.x.min_velocity: -1.0
+    linear.x.has_acceleration_limits: true
+    linear.x.max_acceleration: 1.5
+    linear.x.min_acceleration: -1.5
+
+    angular.z.has_velocity_limits: true
+    angular.z.max_velocity: 3.0
+    angular.z.min_velocity: -3.0
+    angular.z.has_acceleration_limits: true
+    angular.z.max_acceleration: 6.0
+    angular.z.min_acceleration: -6.0

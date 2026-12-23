@@ -1,0 +1,48 @@
+# ekf.yaml  -  settings of the EKF (Extended Kalman Filter) = SENSOR FUSION.
+#
+# Two "witnesses" tell us how the robot moves:
+#   1. wheel odometry (encoders)  -> good for FORWARD speed, so-so for turning
+#                                    (wheels can slip a little when turning)
+#   2. IMU (gyroscope)            -> very good for TURNING speed, does not care about slip
+# The EKF listens to both and trusts each one where it is strong.
+# Like asking 2 friends for directions and trusting each about the street he knows best.
+#
+# Output: /odometry/filtered  +  the TF  odom -> base_footprint
+
+ekf_filter_node:
+  ros__parameters:
+    frequency: 30.0              # Hz: a new best guess 30 times per second
+    two_d_mode: true             # the robot drives on a flat floor (no flying, no rolling)
+    publish_tf: true             # the EKF (not diff_drive) publishes odom -> base_footprint
+
+    map_frame: map
+    odom_frame: odom
+    base_link_frame: base_footprint
+    world_frame: odom
+
+    # Each "config" has 15 switches, in this order:
+    #   [ x,     y,     z,
+    #     roll,  pitch, yaw,
+    #     vx,    vy,    vz,
+    #     vroll, vpitch, vyaw,
+    #     ax,    ay,    az ]
+    # true = "use this number from this sensor"
+
+    # ---- Witness 1: wheel odometry -> forward speed (vx), side speed (vy = 0), turn speed (vyaw)
+    odom0: /diff_drive_controller/odom
+    odom0_config: [false, false, false,
+                   false, false, false,
+                   true,  true,  false,
+                   false, false, true,
+                   false, false, false]
+    odom0_differential: false
+
+    # ---- Witness 2: IMU gyroscope -> turn speed (vyaw)
+    imu0: /imu
+    imu0_config: [false, false, false,
+                  false, false, false,
+                  false, false, false,
+                  false, false, true,
+                  false, false, false]
+    imu0_differential: false
+    imu0_remove_gravitational_acceleration: true

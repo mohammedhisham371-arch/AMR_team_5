@@ -1,0 +1,49 @@
+# real_task2_params.yaml  -  Task 2 on the REAL robot (copy of task2_params.yaml).
+# Differences from the simulation are marked  # REAL
+#   - speeds: the real motors reach only ~0.33 m/s.
+#   - lane_width, dark_threshold, bird window: re-check on the real track/camera.
+
+lane_detector:
+  ros__parameters:
+    bird_x_min: 0.40
+    bird_x_max: 1.10
+    bird_y_half: 0.40
+    bird_resolution: 0.0025
+    tape_method: contrast     # REAL: darker than the floor on its left AND right (works on a shiny floor)
+    min_contrast: 0.20        # 0.20 = 20 % darker than the floor
+    dark_threshold: 80        # only used with tape_method: threshold (simulation)
+    lane_width: 0.41          # m  # REAL: tape centre to tape centre
+    max_heading_deg: 30.0
+    width_tolerance: 0.09     # m  # REAL: the measured width changes by some cm
+
+lane_follower:
+  ros__parameters:
+    steering_enabled: true
+    max_speed: 0.3            # m/s in a lane  # REAL (motors max ~0.33 m/s)
+    min_speed: 0.12
+    k_heading: 2.5
+    k_lateral: 9.0            # REAL: sharper turn, the box is only 0.5 m away
+    max_turn_rate: 2.0        # rad/s  # REAL
+    slow_down_angle: 0.5
+    goal_distance: 10.7       # m  # REAL: 10.7 on the wheel counter = ~10.3 m on the floor
+    lane_timeout: 1.2         # s  # REAL: camera pictures sometimes come late
+    control_rate: 20.0
+    # --- lane change ---
+    start_lane: right         # Task 2 rule: start in the RIGHT lane
+    lane_width: 0.41          # m  # REAL: tape centre to tape centre
+    change_speed: 0.25        # m/s while changing lane  # REAL
+    change_max_error: 0.42    # m  # REAL: bigger = sharper turn
+    change_done_lateral: 0.03 # m, "I arrived" when closer than 3 cm
+    change_done_heading_deg: 5.0
+
+obstacle_detector:
+  ros__parameters:
+    front_threshold: 0.5      # m: a box closer than this starts the lane change  # REAL
+    side_threshold: 0.4       # m: not used yet (no side sensors)
+    confirm_count: 3          # readings in a row
+    sensor_timeout: 0.5       # s
+
+mission:
+  ros__parameters:
+    max_lane_changes: 2       # our track has two boxes. 0 = no limit
+    settle_time: 0.4          # s after a lane change before we believe the front sensor again

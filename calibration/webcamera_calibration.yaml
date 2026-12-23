@@ -1,0 +1,23 @@
+# Camera calibration of the real robot (43 pictures of a 9x6 chess board, 25 mm squares).
+# On the Raspberry Pi this file must be here, with this name:
+#   ~/.ros/camera_info/webcamera:_webcamera.yaml
+image_width: 1280
+image_height: 720
+camera_name: webcamera:_webcamera
+camera_matrix:
+  rows: 3
+  cols: 3
+  data: [898.714, 0.0, 632.470, 0.0, 898.714, 294.375, 0.0, 0.0, 1.0]
+distortion_model: plumb_bob
+distortion_coefficients:
+  rows: 1
+  cols: 5
+  data: [-0.347733, 0.098151, 0.0, 0.0, 0.0]
+rectification_matrix:
+  rows: 3
+  cols: 3
+  data: [1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0]
+projection_matrix:
+  rows: 3
+  cols: 4
+  data: [699.000, 0.0, 627.194, 0.0, 0.0, 836.783, 285.244, 0.0, 0.0, 0.0, 1.0, 0.0]

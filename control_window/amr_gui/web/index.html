@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="key" content="%KEY%">
+<title>AMR control</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<script>
+// If the window does not start in 10 s: load it again (2 times), then say what to do.
+setTimeout(function () {
+  if (window.gui) return;
+  var n = +(location.hash.slice(1) || 0);
+  if (n < 2) { location.hash = n + 1; location.reload(); return; }
+  var m = document.getElementById("message");
+  m.hidden = false; m.textContent = "The window did not start. Close it, press Ctrl+C in the WSL terminal, and start the GUI again.";
+}, 10000);
+</script>
+</head>
+<body class="night">
+<aside class="rail">
+  <header>
+    <h1 aria-label="AMR control"><span>A</span><span>M</span><span>R</span> <span>c</span><span>o</span><span>n</span><span>t</span><span>r</span><span>o</span><span>l</span></h1>
+    <p>MCT443s mobile robot</p>
+    <div id="themes" role="group" aria-label="Look"><button data-theme="night" aria-pressed="true">Night city</button><button data-theme="rock" aria-pressed="false">Rock show</button><button data-theme="lab" aria-pressed="false">Lab</button></div>
+  </header>
+
+  <form id="login" autocomplete="off">
+    <h2>Connect to the Pi</h2>
+    <label>Address <input id="host" spellcheck="false" required></label>
+    <label>User name <input id="user" spellcheck="false" required></label>
+    <label>Password <input id="password" type="password" autocomplete="off"></label>
+    <div id="trust" class="note" hidden>
+      <p>This laptop never connected to this Pi before. If this is your Pi, connect again to trust it.</p>
+      <p class="finger" id="finger"></p>
+    </div>
+    <button id="connect" class="plain">Connect</button>
+  </form>
+
+  <section id="online" hidden>
+    <p><b id="online-word">Connected</b><span id="online-name"></span></p>
+    <button id="disconnect" class="link">Disconnect</button>
+  </section>
+
+  <fieldset id="tasks">
+    <legend>Task</legend>
+    <label class="task">
+      <input type="radio" name="task" value="1" checked>
+      <svg viewBox="0 0 250 46" aria-hidden="true">
+        <path class="tape" d="M0 7H250M0 39H250"/>
+        <path class="way" d="M10 23H236"/><path class="tip" d="M234 17l9 6-9 6z"/>
+      </svg>
+      <span class="name">Task 1: keep the lane</span>
+      <span class="facts" id="facts1">One lane, no boxes</span>
+    </label>
+    <label class="task">
+      <input type="radio" name="task" value="2">
+      <svg viewBox="0 0 250 70" aria-hidden="true">
+        <path class="tape" d="M0 5H250M0 35H250M0 65H250"/>
+        <rect class="box" x="93" y="42" width="16" height="16"/><rect class="box" x="188" y="12" width="16" height="16"/>
+        <path class="way" d="M10 50H56C74 50 70 20 88 20H148C166 20 162 50 180 50H236"/><path class="tip" d="M234 44l9 6-9 6z"/>
+      </svg>
+      <span class="name">Task 2: avoid the boxes</span>
+      <span class="facts" id="facts2">Two lanes, front ultrasonic</span>
+    </label>
+  </fieldset>
+
+  <div id="tiko"><div><p id="tiko-says"></p><img src="art/tiko.svg" alt=""></div></div>
+
+  <div class="go">
+    <p id="message" class="message" role="alert" hidden></p>
+    <button id="run" disabled>Run Task 1</button>
+    <button id="stop" hidden>Stop the robot</button>
+    <p id="hint"></p>
+  </div>
+</aside>
+
+<main>
+  <div id="stage">
+    <canvas id="view" aria-label="3D view of the robot on the track"></canvas>
+    <div id="says"><p id="now"></p><p id="why"></p></div>
+    <div id="views" role="group" aria-label="Camera">
+      <button data-view="behind" aria-pressed="true">Behind</button><button data-view="side" aria-pressed="false">Side</button><button data-view="above" aria-pressed="false">Above</button><button data-view="all" aria-pressed="false">Whole track</button>
+    </div>
+    <div id="music" role="group" aria-label="Music"><button id="music-on" aria-pressed="true">Music on</button><input id="volume" type="range" min="0" max="100" aria-label="Volume"></div>
+    <dl id="numbers">
+      <div><dt>Speed</dt><dd id="n-speed"></dd></div>
+      <div><dt>Lane</dt><dd id="n-lane"></dd></div>
+      <div><dt>From lane centre</dt><dd id="n-side"></dd></div>
+      <div id="front-row"><dt>Front ultrasonic</dt><dd id="n-front"></dd></div>
+    </dl>
+  </div>
+
+  <svg id="ruler" role="img" aria-label="Distance on the track"></svg>
+
+  <section id="terminal">
+    <div class="bar" id="bar">
+      <h2>Terminal</h2><span id="logname"></span>
+      <label><input type="checkbox" id="important"> Only important lines</label>
+      <button id="save" class="link">Save to file</button>
+    </div>
+    <div id="lines" tabindex="0" role="log" aria-live="off"></div>
+  </section>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>

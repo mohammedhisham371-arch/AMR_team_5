@@ -1,0 +1,188 @@
+<?xml version="1.0"?>
+<!--
+  amr_sensors.xacro  -  the robot's "eyes and ears".
+
+  Every sensor = 2 parts:
+    1) a link + joint   -> WHERE the sensor is on the robot
+    2) a <gazebo> block -> WHAT the sensor does in the simulation
+
+  Step 1.4: IMU
+  Step 1.5: 3 ultrasonic sensors (front, left, right)
+  Step 1.6: camera
+-->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <!-- =============================== IMU =============================== -->
+  <!-- The IMU feels turning and shaking, like the inner ear in your head.
+       It sits in the middle of the robot, same axes as base_link. -->
+  <joint name="imu_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="imu_link"/>
+    <origin xyz="0 0 0.05" rpy="0 0 0"/>
+  </joint>
+
+  <link name="imu_link">
+    <visual>
+      <geometry><box size="0.02 0.02 0.01"/></geometry>
+      <material name="blue"><color rgba="0 0 1 1"/></material>
+    </visual>
+  </link>
+
+  <gazebo reference="imu_link">
+    <sensor name="imu_sensor" type="imu">
+      <always_on>true</always_on>
+      <update_rate>100</update_rate>          <!-- 100 readings every second -->
+      <topic>/imu</topic>
+      <gz_frame_id>imu_link</gz_frame_id>
+      <imu>
+        <!-- small noise = like a real cheap IMU (MPU6050 / BNO055).
+             A perfect sensor would make the simulation "too easy". -->
+        <angular_velocity>
+          <x><noise type="gaussian"><mean>0</mean><stddev>0.002</stddev></noise></x>
+          <y><noise type="gaussian"><mean>0</mean><stddev>0.002</stddev></noise></y>
+          <z><noise type="gaussian"><mean>0</mean><stddev>0.002</stddev></noise></z>
+        </angular_velocity>
+        <linear_acceleration>
+          <x><noise type="gaussian"><mean>0</mean><stddev>0.02</stddev></noise></x>
+          <y><noise type="gaussian"><mean>0</mean><stddev>0.02</stddev></noise></y>
+          <z><noise type="gaussian"><mean>0</mean><stddev>0.02</stddev></noise></z>
+        </linear_acceleration>
+      </imu>
+    </sensor>
+  </gazebo>
+
+  <!-- ======================= NEW 1.5: ULTRASONIC ======================= -->
+  <!-- A real HC-SR04 does not measure along a thin line. Its sound spreads
+       like the light of a TORCH (about 15 degrees). So we simulate it with
+       5 rays spread over 15 degrees, and later we take the SMALLEST one.
+
+       One macro (cookie cutter), used 3 times: front, left, right. -->
+  <xacro:macro name="ultrasonic" params="name xyz rpy">
+
+    <joint name="${name}_joint" type="fixed">
+      <parent link="base_link"/>
+      <child link="${name}_link"/>
+      <origin xyz="${xyz}" rpy="${rpy}"/>
+    </joint>
+
+    <link name="${name}_link">
+      <visual>
+        <origin rpy="0 ${PI/2} 0"/>
+        <geometry><cylinder radius="0.008" length="0.015"/></geometry>
+        <material name="green"><color rgba="0 0.8 0 1"/></material>
+      </visual>
+    </link>
+
+    <gazebo reference="${name}_link">
+      <sensor name="${name}_sensor" type="gpu_lidar">
+        <always_on>true</always_on>
+        <update_rate>20</update_rate>              <!-- 20 readings every second -->
+        <visualize>true</visualize>
+        <topic>/${name}/scan</topic>
+        <gz_frame_id>${name}_link</gz_frame_id>
+        <lidar>
+          <scan>
+            <horizontal>
+              <samples>5</samples>                 <!-- 5 rays ...            -->
+              <resolution>1</resolution>
+              <min_angle>-0.13</min_angle>         <!-- ... from -7.5 deg ... -->
+              <max_angle>0.13</max_angle>          <!-- ... to  +7.5 deg      -->
+            </horizontal>
+            <vertical>
+              <samples>1</samples>
+              <resolution>1</resolution>
+              <min_angle>0</min_angle>
+              <max_angle>0</max_angle>
+            </vertical>
+          </scan>
+          <range>
+            <min>0.02</min>                        <!-- HC-SR04: 2 cm ... -->
+            <max>4.0</max>                         <!-- ... to 4 m        -->
+            <resolution>0.01</resolution>
+          </range>
+          <noise>
+            <type>gaussian</type>
+            <mean>0.0</mean>
+            <stddev>0.005</stddev>                 <!-- +- 5 mm, like a real one -->
+          </noise>
+        </lidar>
+      </sensor>
+    </gazebo>
+
+  </xacro:macro>
+
+  <!-- front: sees the box in OUR lane (on the front bumper, 8 cm above the floor) -->
+  <xacro:ultrasonic name="ultrasonic_front" xyz="0.225 0 0.09"     rpy="0 0 0"/>
+  <!-- left / right: "mirror check" - have we PASSED the box? -->
+  <xacro:ultrasonic name="ultrasonic_left"  xyz="-0.10 0.165 0.10"  rpy="0 0 ${PI/2}"/>
+  <xacro:ultrasonic name="ultrasonic_right" xyz="-0.10 -0.165 0.10" rpy="0 0 -${PI/2}"/>
+
+  <!-- ========================= NEW 1.6: CAMERA ========================= -->
+  <!-- The camera sits at the FRONT, 35 cm above the floor, looking DOWN at
+       the road - like a driver looks at the road in front of the car,
+       not at the sky. It must see BOTH black tapes of the lane. -->
+  <xacro:unless value="$(arg real_robot)">               <!-- SIMULATION -->
+    <xacro:property name="camera_x" value="0.23"/>
+    <xacro:property name="camera_z" value="0.30"/>       <!-- above the axle -->
+    <xacro:property name="camera_pitch" value="0.6"/>    <!-- 0.6 rad = 34 deg down -->
+  </xacro:unless>
+  <!-- NEW 3.2: REAL robot. Tilt and height were calculated from a photo of the
+       track (track.png, 2026-12-21): lane 39 cm inside = 40.6 cm tape centre to
+       tape centre. If the camera is moved, take a new photo and redo these. -->
+  <xacro:if value="$(arg real_robot)">
+    <xacro:property name="camera_x" value="0.23"/>                    <!-- axle to lens, ruler -->
+    <xacro:property name="camera_z" value="${0.241 - wheel_radius}"/> <!-- lens 24.1 cm above the FLOOR -->
+    <xacro:property name="camera_pitch" value="0.617"/>               <!-- 35.3 deg down -->
+  </xacro:if>
+
+  <joint name="camera_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="camera_link"/>
+    <origin xyz="${camera_x} 0 ${camera_z}" rpy="0 ${camera_pitch} 0"/>
+  </joint>
+
+  <link name="camera_link">
+    <visual>
+      <geometry><box size="0.02 0.06 0.03"/></geometry>
+      <material name="red"><color rgba="0.8 0 0 1"/></material>
+    </visual>
+  </link>
+
+  <!-- The "optical" frame. Camera people use different axes:
+         z = forward (where the lens looks), x = right, y = down.
+       ROS needs this extra frame so image pixels match the real world. -->
+  <joint name="camera_optical_joint" type="fixed">
+    <parent link="camera_link"/>
+    <child link="camera_link_optical"/>
+    <origin xyz="0 0 0" rpy="-${PI/2} 0 -${PI/2}"/>
+  </joint>
+  <link name="camera_link_optical"/>
+
+  <gazebo reference="camera_link">
+    <sensor name="camera" type="camera">
+      <always_on>true</always_on>
+      <update_rate>30</update_rate>                 <!-- 30 pictures every second -->
+      <visualize>true</visualize>
+      <topic>/camera/image_raw</topic>
+      <gz_frame_id>camera_link_optical</gz_frame_id>
+      <camera>
+        <horizontal_fov>1.6</horizontal_fov>        <!-- ~92 deg wide lens -->
+        <image>
+          <width>640</width>
+          <height>480</height>
+          <format>R8G8B8</format>                  <!-- colour picture -->
+        </image>
+        <clip>
+          <near>0.02</near>                        <!-- sees from 2 cm ... -->
+          <far>15</far>                            <!-- ... to 15 m -->
+        </clip>
+        <noise>
+          <type>gaussian</type>
+          <mean>0.0</mean>
+          <stddev>0.007</stddev>                   <!-- a little grain, like a real camera -->
+        </noise>
+      </camera>
+    </sensor>
+  </gazebo>
+
+</robot>
