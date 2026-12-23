@@ -9,6 +9,8 @@ A small robot car that drives alone. Course project of **MCT443s Design of Auton
 
 The project has three versions of the same robot: a **ROS 2 / Gazebo simulation**, a **MATLAB / Simulink simulation** (bonus) and the **real robot**.
 
+**Full report:** [MCT443s_Project_Report.pdf](docs/MCT443s_Project_Report.pdf)
+
 **Videos of the simulation and the real robot:** [Google Drive folder](https://drive.google.com/drive/folders/12F8nLVS-emdOBy8VlAP8v4UcVBuxvNi1?usp=drive_link)
 
 ## Folders
@@ -26,17 +28,17 @@ MCT443s_AMR/
 ├── esp32/                  ESP32 program: wheel PID, encoders, gyro (micro-ROS)
 ├── calibration/            camera calibration of the real robot
 ├── control_window/         window on the laptop: start, stop and watch the real robot
-└── docs/images/            pictures for this page
+└── docs/                   project report (PDF) and pictures for this page
 ```
 
 ## 1. Run the simulation (ROS 2 + Gazebo)
 
 **You need:** Ubuntu 24.04 with [ROS 2 Jazzy](https://docs.ros.org/en/jazzy/Installation.html) (desktop) and `ros-dev-tools`.
 
-**Download and build (one time):** press the green **Code** button on this page and copy the HTTPS link. Put it in the first line.
+**Download and build (one time):**
 
 ```bash
-git clone LINK_FROM_THE_CODE_BUTTON MCT443s_AMR
+git clone https://github.com/mohammedhisham371-arch/AMR_team_5.git MCT443s_AMR
 cd MCT443s_AMR/ros2_ws
 source /opt/ros/jazzy/setup.bash
 sudo rosdep init          # only if you never did it before
