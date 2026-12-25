@@ -72,6 +72,16 @@ document.querySelectorAll('#views button').forEach(b => {
   };
 });
 
+// ------------------------------------------------------------------ the distance that we SHOW
+// The wheel counter runs a little too far: the robot stops at 10.7 on the counter for the 10 m track.
+// The window shows the track as 10 m, so every distance ALONG THE TRACK is made smaller by 10 / 10.7.
+// Only the picture changes. The robot, its settings and the terminal text keep the real counter number.
+const roundGoal = goal => Math.floor(goal) || goal;                  // 10.7 -> 10
+function shown(d, goal) {
+  const v = d * roundGoal(goal) / goal;
+  return Math.abs(d - goal) < 0.2 && d > goal ? roundGoal(goal) : v;  // rolled a few cm after the finish line
+}
+
 // ------------------------------------------------------------------ what is the robot doing?
 function sentence(s) {
   const { run, twin: t, link } = s, n = run.task, side = t.in_lane;
@@ -80,7 +90,7 @@ function sentence(s) {
   if (link === 'off') return ['Not connected', 'Type the Pi password on the left.'];
   if (run.state === 'starting' || (run.state === 'running' && !t.moving)) return [`Starting Task ${n}`, run.age < 20 ? `Wait, do not press Stop yet. The robot needs about 15 s. Now: ${Math.floor(run.age)} s` : `The camera does not see the lane yet. Put the robot between the two tapes. ${Math.floor(run.age)} s`];
   if (run.state === 'stopping') return ['Stopping', 'Closing the programs on the Pi.'];
-  if (t.finished) return [`Task ${n} finished`, t.finished.replace('FINISHED! ', '')];
+  if (t.finished) return [`Task ${n} finished`, t.finished.replace('FINISHED! ', '').replace(/Drove ([\d.]+) m/, (_, d) => `Drove ${shown(+d, t.goal).toFixed(2)} m`)];
   if (run.state === 'running') {
     if (t.changing) { const b = t.boxes.at(-1); return [`Changing to the ${t.to_lane} lane`, b ? `Box seen at ${b.d.toFixed(2)} m` : '']; }
     const stopped = t.cmd && Math.abs(t.cmd.v) < 0.01;
@@ -88,7 +98,7 @@ function sentence(s) {
     if (!t.lane) return ['No numbers from the robot', 'Read the terminal below.', 1];
     return [`Following the ${n === 2 ? side + ' ' : ''}lane`, t.live ? `Something is ${t.live.d.toFixed(2)} m in front` : n === 2 && !t.boxes.length ? 'Looking for the first box' : ''];
   }
-  if (run.state === 'stopped') return [`Task ${n} stopped`, `The robot drove ${t.d.toFixed(2)} m.`];
+  if (run.state === 'stopped') return [`Task ${n} stopped`, `The robot drove ${shown(t.d, t.goal).toFixed(2)} m.`];
   if (run.state === 'crashed') return [`Task ${n} closed by itself`, 'Read the last lines in the terminal below.', 1];
   if (run.state === 'ended') return [`Task ${n} ended`, 'It ended while the connection was lost.'];
   return ['Ready', 'Put the robot on the start point, then press Run.'];
@@ -126,7 +136,7 @@ function draw() {
   document.querySelectorAll('[name=task]').forEach(r => { r.disabled = busy; if (busy && run.task && !hold) r.checked = +r.value === run.task; });
   for (const n of [1, 2]) {
     const f = S.tasks[n];
-    if (f?.speed) text('facts' + n, `${f.speed} m/s, stops at ${f.goal} m` + (n === 2 && f.trigger ? `, box at ${f.trigger * 100} cm` : ''));
+    if (f?.speed) text('facts' + n, `${f.speed} m/s, stops at ${roundGoal(f.goal)} m` + (n === 2 && f.trigger ? `, box at ${f.trigger * 100} cm` : ''));
   }
   const n = chosen(), missing = on && S.tasks[n] && !S.tasks[n].ok;
   $('run').hidden = busy && !hold; $('stop').hidden = !busy || hold;
@@ -157,7 +167,9 @@ function draw() {
   if (idle !== wasIdle) { scene?.setTrail(idle ? [] : trail); wasIdle = idle; }
   if (!live) picture.live = null;
   scene?.update(picture, live);
-  ruler(picture);
+  const s = m => shown(m, picture.goal);
+  ruler({ goal: roundGoal(picture.goal), d: s(picture.d), boxes: picture.boxes.map(b => ({ ...b, x: s(b.x) })),
+    live: picture.live && { ...picture.live, x: s(picture.live.x) } });
 }
 let wasIdle = null, trail = [];
 

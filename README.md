@@ -82,7 +82,7 @@ The nodes start 8 seconds after Gazebo. Then the robot drives, and the terminal 
 
 Only base MATLAB and base Simulink are needed. No extra toolbox.
 
-1. Open MATLAB and go to the folder `matlab/MCT443s_AMR_MATLAB`.
+1. Open MATLAB and go to the folder `matlab`.
 2. Run:
 
 ```matlab
@@ -140,6 +140,12 @@ python3 control_window/amr_gui/amr_gui.py --demo     # practice, no robot needed
 ```
 
 ![Control window](docs/images/control_window.jpg)
+
+The window has three looks. This is the Rock show look, before the start and during Task 2 (practice mode):
+
+![Control window before the start](docs/images/control_window_ready.jpg)
+
+![Control window during Task 2](docs/images/control_window_task2.jpg)
 
 ## How it works
 

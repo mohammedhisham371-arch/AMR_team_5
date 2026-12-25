@@ -398,8 +398,9 @@ export class Scene {
         l.position.set((from + to) / 2, e * lane + s * (TAPE / 2 + 0.003), 0.0016); this.track.add(l);
       }
     }
-    for (let m = 1; m <= goal; m++) {               // metre signs beside the track
-      const s = floorNumber(m + ' m'); s.position.set(m, -lane / 2 - 0.16, 0.0015); this.track.add(s);
+    const metre = goal / (Math.floor(goal) || goal);   // the last sign (10 m) stands at the finish line, see shown() in app.js
+    for (let m = 1; m * metre <= goal + 0.001; m++) {  // metre signs beside the track
+      const s = floorNumber(m + ' m'); s.position.set(m * metre, -lane / 2 - 0.16, 0.0015); this.track.add(s);
     }
     const end = new T.Mesh(new T.PlaneGeometry(0.03, edges.length * lane + 0.1), mat('#f3c21b', 0.8));
     end.position.set(goal, (edges[0] + edges.at(-1)) / 2 * lane, 0.001); this.track.add(end);
